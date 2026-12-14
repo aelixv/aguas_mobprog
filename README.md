@@ -1,6 +1,5 @@
 # aguas_mobprog
 
-A new Flutter project.
 
 ## Lab Activity 1A: Laboratory Discussion
 
