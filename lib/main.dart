@@ -4,11 +4,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'screens/home_screen.dart';
 
 void main() {
-  runApp(const AguasFacebook());
+  runApp(const FlexieApp());
 }
 
-class AguasFacebook extends StatelessWidget {
-  const AguasFacebook({super.key});
+class FlexieApp extends StatelessWidget {
+  const FlexieApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +19,7 @@ class AguasFacebook extends StatelessWidget {
       builder: (context, child) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'Facebook Replication',
+          title: 'Flexie',
           theme: ThemeData(
             primaryColor: const Color(0xFF0167F8),
             scaffoldBackgroundColor: Colors.white,
