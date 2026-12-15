@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'custom_text.dart';
 
-class NewsFeedCard extends StatefulWidget {
+class PostCard extends StatefulWidget {
   final String userName;
   final String postContent;
   final String date;
@@ -15,7 +15,7 @@ class NewsFeedCard extends StatefulWidget {
   final double imageAspectRatio;
   final List<String> initialComments;
 
-  const NewsFeedCard({
+  const PostCard({
     super.key,
     required this.userName,
     required this.postContent,
@@ -29,20 +29,23 @@ class NewsFeedCard extends StatefulWidget {
   });
 
   @override
-  State<NewsFeedCard> createState() => _NewsFeedCardState();
+  State<PostCard> createState() => _PostCardState();
 }
 
-class _NewsFeedCardState extends State<NewsFeedCard> {
+class _PostCardState extends State<PostCard> {
   late List<String> comments;
   final TextEditingController commentController =
       TextEditingController();
 
+  late int likes;
+  bool isLiked = false;
   bool showComments = false;
 
   @override
   void initState() {
     super.initState();
     comments = List<String>.from(widget.initialComments);
+    likes = widget.numOfLikes;
   }
 
   @override
@@ -65,6 +68,70 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
     FocusScope.of(context).unfocus();
   }
 
+  Widget buildPostImage(String? path, {double? size}) {
+    if (path == null || path.trim().isEmpty) {
+      return const Icon(Icons.person, color: Colors.white);
+    }
+
+    final isNetwork = path.startsWith('http://') ||
+        path.startsWith('https://');
+
+    return ClipOval(
+      child: isNetwork
+          ? Image.network(
+              path,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) =>
+                  const Icon(Icons.person, color: Colors.white),
+            )
+          : Image.asset(
+              path,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) =>
+                  const Icon(Icons.person, color: Colors.white),
+            ),
+    );
+  }
+
+  Widget imagePlaceholder() {
+    return Container(
+      width: double.infinity,
+      color: Colors.grey.shade200,
+      child: const Center(
+        child: Icon(Icons.image, size: 50, color: Colors.grey),
+      ),
+    );
+  }
+
+  Widget buildWallImage() {
+    final path = widget.postImage;
+
+    if (path == null || path.trim().isEmpty) {
+      return imagePlaceholder();
+    }
+
+    final isNetwork = path.startsWith('http://') ||
+        path.startsWith('https://');
+
+    return isNetwork
+        ? Image.network(
+            path,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => imagePlaceholder(),
+          )
+        : Image.asset(
+            path,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => imagePlaceholder(),
+          );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -76,33 +143,16 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Profile and user information
             Row(
               children: [
                 CircleAvatar(
-  radius: 22.r,
-  backgroundColor: FB_LIGHT_PRIMARY,
-  child: widget.profileImage != null
-      ? ClipOval(
-          child: Image.asset(
-            widget.profileImage!,
-            width: 44.r,
-            height: 44.r,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              return const Icon(
-                Icons.person,
-                color: Colors.white,
-              );
-            },
-          ),
-        )
-      : const Icon(
-          Icons.person,
-          color: Colors.white,
-        ),
-),
-                
+                  radius: 22.r,
+                  backgroundColor: FB_LIGHT_PRIMARY,
+                  child: buildPostImage(
+                    widget.profileImage,
+                    size: 44.r,
+                  ),
+                ),
                 SizedBox(width: 10.w),
                 Expanded(
                   child: Column(
@@ -123,11 +173,8 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                             color: Colors.grey,
                           ),
                           SizedBox(width: 5.w),
-                          Icon(
-                            Icons.public,
-                            color: Colors.grey,
-                            size: 14.sp,
-                          ),
+                          Icon(Icons.public,
+                              color: Colors.grey, size: 14.sp),
                         ],
                       ),
                     ],
@@ -139,78 +186,88 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
 
             SizedBox(height: 12.h),
 
-            // Post caption
             CustomText(
               text: widget.postContent,
               fontSize: 14.sp,
               color: Colors.black,
             ),
 
-            // Post image
             if (widget.hasImage) ...[
               SizedBox(height: 10.h),
               ClipRRect(
                 borderRadius: BorderRadius.circular(8.r),
                 child: AspectRatio(
                   aspectRatio: widget.imageAspectRatio,
-                  child: widget.postImage != null
-                      ? Image.asset(
-                          widget.postImage!,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return _imagePlaceholder();
-                          },
-                        )
-                      : _imagePlaceholder(),
+                  child: buildWallImage(),
                 ),
               ),
             ],
 
             SizedBox(height: 10.h),
 
-            // Like count
             Row(
               children: [
-                const Icon(
-                  Icons.thumb_up,
-                  size: 16,
-                  color: FB_PRIMARY,
-                ),
+                const Icon(Icons.thumb_up,
+                    size: 16, color: FB_PRIMARY),
                 SizedBox(width: 5.w),
                 CustomText(
-                  text: widget.numOfLikes.toString(),
+                  text: likes.toString(),
                   fontSize: 12.sp,
                   color: Colors.grey,
                 ),
+                const Spacer(),
+                if (comments.isNotEmpty)
+                  Text(
+                    '${comments.length} comments',
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: Colors.grey,
+                    ),
+                  ),
               ],
             ),
 
             const Divider(height: 20),
 
-            // Like, Comment and Share buttons
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 TextButton.icon(
                   onPressed: () {
-                    debugPrint('Liked post');
+                    setState(() {
+                      isLiked = !isLiked;
+                      likes += isLiked ? 1 : -1;
+                    });
                   },
-                  icon: const Icon(Icons.thumb_up_outlined),
-                  label: const Text('Like'),
+                  icon: Icon(
+                    isLiked
+                        ? Icons.thumb_up
+                        : Icons.thumb_up_outlined,
+                    color: isLiked ? FB_PRIMARY : Colors.grey,
+                  ),
+                  label: Text(
+                    'Like',
+                    style: TextStyle(
+                      color: isLiked ? FB_PRIMARY : Colors.grey,
+                    ),
+                  ),
                 ),
                 TextButton.icon(
                   onPressed: () {
-                    FocusScope.of(context).requestFocus(
-                      FocusNode(),
-                    );
+                    setState(() {
+                      showComments = !showComments;
+                    });
                   },
                   icon: const Icon(Icons.comment_outlined),
                   label: const Text('Comment'),
                 ),
                 TextButton.icon(
                   onPressed: () {
-                    debugPrint('Share pressed');
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Share feature is not available yet.'),
+                      ),
+                    );
                   },
                   icon: const Icon(Icons.share_outlined),
                   label: const Text('Share'),
@@ -220,14 +277,9 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
 
             const Divider(height: 15),
 
-            // Write a comment
             Row(
               children: [
-                const Icon(
-                  Icons.person,
-                  size: 25,
-                  color: Colors.black,
-                ),
+                const Icon(Icons.person, size: 25),
                 SizedBox(width: 8.w),
                 Expanded(
                   child: TextField(
@@ -254,15 +306,11 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                 ),
                 IconButton(
                   onPressed: addComment,
-                  icon: const Icon(
-                    Icons.send,
-                    color: FB_PRIMARY,
-                  ),
+                  icon: const Icon(Icons.send, color: FB_PRIMARY),
                 ),
               ],
             ),
 
-            // View comments
             if (comments.isNotEmpty) ...[
               SizedBox(height: 8.h),
               GestureDetector(
@@ -284,22 +332,15 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
               ),
             ],
 
-            // Display comments
             if (showComments)
               ...comments.map(
                 (comment) => Padding(
-                  padding: EdgeInsets.only(
-                    top: 8.h,
-                    left: 8.w,
-                  ),
+                  padding: EdgeInsets.only(top: 8.h, left: 8.w),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.person,
-                        size: 22,
-                        color: Colors.grey,
-                      ),
+                      const Icon(Icons.person,
+                          size: 22, color: Colors.grey),
                       SizedBox(width: 8.w),
                       Expanded(
                         child: Text(
@@ -315,20 +356,6 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _imagePlaceholder() {
-    return Container(
-      color: Colors.grey.shade300,
-      width: double.infinity,
-      child: const Center(
-        child: Icon(
-          Icons.image,
-          size: 50,
-          color: Colors.grey,
         ),
       ),
     );

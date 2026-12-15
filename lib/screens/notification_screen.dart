@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import '../widgets/notification.dart';
+import '../widgets/custom_info.dart';
 
 class NotificationScreen extends StatelessWidget {
   const NotificationScreen({super.key});
@@ -8,7 +8,6 @@ class NotificationScreen extends StatelessWidget {
   static const String currentUserId = 'ellamae';
 
   final List<Map<String, dynamic>> allNotifications = const [
-    // NEW NOTIFICATIONS
     {
       'recipientId': 'ellamae',
       'name': 'Hanni Pham',
@@ -31,7 +30,8 @@ class NotificationScreen extends StatelessWidget {
       'recipientId': 'ellamae',
       'name': 'Danielle Marsh',
       'profileImage': 'assets/images/danielle_pfp.jpg',
-      'description': 'commented on your post: "Hope you are having a lovely day!"',
+      'description':
+          'commented on your post: "Hope you are having a lovely day!"',
       'time': '30 minutes ago',
       'type': 'comment',
       'isNew': true,
@@ -77,13 +77,12 @@ class NotificationScreen extends StatelessWidget {
       'type': 'follow',
       'isNew': true,
     },
-
-    // EARLIER NOTIFICATIONS
     {
       'recipientId': 'ellamae',
       'name': 'Danielle Marsh',
       'profileImage': 'assets/images/danielle_pfp.jpg',
-      'description': 'Today is Danielle Marsh\'s birthday! Send your greetings.',
+      'description':
+          'Today is Danielle Marsh\'s birthday! Send your greetings.',
       'time': 'Today',
       'type': 'birthday',
       'isNew': false,
@@ -190,11 +189,13 @@ class NotificationScreen extends StatelessWidget {
         .where((item) => item['recipientId'] == currentUserId)
         .toList();
 
-    final newNotifications =
-        notifications.where((item) => item['isNew'] == true).toList();
+    final newNotifications = notifications
+        .where((item) => item['isNew'] == true)
+        .toList();
 
-    final earlierNotifications =
-        notifications.where((item) => item['isNew'] == false).toList();
+    final earlierNotifications = notifications
+        .where((item) => item['isNew'] == false)
+        .toList();
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 20),
@@ -211,7 +212,7 @@ class NotificationScreen extends StatelessWidget {
             ),
           ),
           ...newNotifications.map(
-            (item) => NotificationItem(
+            (item) => CustomInfo(
               name: item['name'],
               profileImage: item['profileImage'],
               description: item['description'],
@@ -233,7 +234,7 @@ class NotificationScreen extends StatelessWidget {
             ),
           ),
           ...earlierNotifications.map(
-            (item) => NotificationItem(
+            (item) => CustomInfo(
               name: item['name'],
               profileImage: item['profileImage'],
               description: item['description'],

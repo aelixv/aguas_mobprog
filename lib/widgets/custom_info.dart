@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 
-class NotificationItem extends StatelessWidget {
+class CustomInfo extends StatelessWidget {
   final String name;
   final String? profileImage;
   final String description;
@@ -9,7 +9,7 @@ class NotificationItem extends StatelessWidget {
   final String type;
   final bool isNew;
 
-  const NotificationItem({
+  const CustomInfo({
     super.key,
     required this.name,
     this.profileImage,
@@ -68,29 +68,40 @@ class NotificationItem extends StatelessWidget {
   }
 
   Widget buildProfilePicture() {
+    final path = profileImage;
+    final isNetwork = path != null &&
+        (path.startsWith('http://') ||
+            path.startsWith('https://'));
+
+    Widget fallback() {
+      return const Icon(
+        Icons.person,
+        color: Colors.white,
+        size: 30,
+      );
+    }
+
     return CircleAvatar(
       radius: 25,
       backgroundColor: Colors.blue.shade100,
-      child: profileImage != null
-          ? ClipOval(
-              child: Image.asset(
-                profileImage!,
-                width: 50,
-                height: 50,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return const Icon(
-                    Icons.person,
-                    color: Colors.white,
-                    size: 30,
-                  );
-                },
-              ),
-            )
-          : const Icon(
-              Icons.person,
-              color: Colors.white,
-              size: 30,
+      child: path == null || path.trim().isEmpty
+          ? fallback()
+          : ClipOval(
+              child: isNetwork
+                  ? Image.network(
+                      path,
+                      width: 50,
+                      height: 50,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => fallback(),
+                    )
+                  : Image.asset(
+                      path,
+                      width: 50,
+                      height: 50,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => fallback(),
+                    ),
             ),
     );
   }
@@ -166,10 +177,7 @@ class NotificationItem extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 5),
-          const Icon(
-            Icons.more_horiz,
-            color: Colors.grey,
-          ),
+          const Icon(Icons.more_horiz, color: Colors.grey),
         ],
       ),
     );

@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import '../widgets/newsfeed_card.dart';
+import '../widgets/post_card.dart';
 
 class NewsFeedScreen extends StatelessWidget {
   const NewsFeedScreen({super.key});
@@ -9,7 +9,8 @@ class NewsFeedScreen extends StatelessWidget {
     {
       'userName': 'Hanni Pham',
       'profileImage': 'assets/images/hanni_pfp.jpg',
-      'postContent': 'Sending love to everyone! Have a wonderful day. 💗',
+      'postContent':
+          'Sending love to everyone! Have a wonderful day. 💗',
       'date': 'December 14',
       'numOfLikes': 25000,
       'hasImage': true,
@@ -26,7 +27,7 @@ class NewsFeedScreen extends StatelessWidget {
       'hasImage': false,
       'comments': [
         'Why is this so accurate?',
-        'Me every single night.'
+        'Me every single night.',
       ],
     },
     {
@@ -42,7 +43,8 @@ class NewsFeedScreen extends StatelessWidget {
     },
     {
       'userName': 'NoContextClub',
-      'postContent': 'No context. Just another day on the internet.',
+      'postContent':
+          'No context. Just another day on the internet.',
       'date': 'December 13',
       'numOfLikes': 1250,
       'hasImage': true,
@@ -50,7 +52,7 @@ class NewsFeedScreen extends StatelessWidget {
       'imageAspectRatio': 1.0,
       'comments': [
         'HAHAHAHA 😭',
-        'This is so random.'
+        'This is so random.',
       ],
     },
     {
@@ -62,10 +64,7 @@ class NewsFeedScreen extends StatelessWidget {
       'hasImage': true,
       'postImage': 'assets/images/cortis_group.jpg',
       'imageAspectRatio': 1.78,
-      'comments': [
-        'Love this group!',
-        'Cortis! 💙'
-      ],
+      'comments': ['Love this group!', 'Cortis! 💙'],
     },
     {
       'userName': 'Saint Aurelle',
@@ -76,7 +75,7 @@ class NewsFeedScreen extends StatelessWidget {
       'hasImage': false,
       'comments': [
         'Try something with a soft musk scent!',
-        'I recommend checking out clean floral fragrances.'
+        'I recommend checking out clean floral fragrances.',
       ],
     },
     {
@@ -89,7 +88,7 @@ class NewsFeedScreen extends StatelessWidget {
       'imageAspectRatio': 1.0,
       'comments': [
         'HAHAHAHA same!',
-        'Why is this literally me?'
+        'Why is this literally me?',
       ],
     },
     {
@@ -102,7 +101,7 @@ class NewsFeedScreen extends StatelessWidget {
       'hasImage': false,
       'comments': [
         'Always OT5! 💙',
-        'Forever supporting all five!'
+        'Forever supporting all five!',
       ],
     },
     {
@@ -115,7 +114,7 @@ class NewsFeedScreen extends StatelessWidget {
       'hasImage': false,
       'comments': [
         'I cannot wait!',
-        'The theories are getting wild.'
+        'The theories are getting wild.',
       ],
     },
     {
@@ -127,7 +126,7 @@ class NewsFeedScreen extends StatelessWidget {
       'hasImage': false,
       'comments': [
         'Try a black 75% mechanical keyboard!',
-        'Keychron has some good options.'
+        'Keychron has some good options.',
       ],
     },
   ];
@@ -140,7 +139,7 @@ class NewsFeedScreen extends StatelessWidget {
       itemBuilder: (context, index) {
         final post = posts[index];
 
-        return NewsFeedCard(
+        return PostCard(
           userName: post['userName'],
           profileImage: post['profileImage'],
           postContent: post['postContent'],
@@ -149,7 +148,9 @@ class NewsFeedScreen extends StatelessWidget {
           hasImage: post['hasImage'],
           postImage: post['postImage'],
           imageAspectRatio: post['imageAspectRatio'] ?? 1.0,
-          initialComments: List<String>.from(post['comments'] ?? []),
+          initialComments: List<String>.from(
+            post['comments'] ?? [],
+          ),
         );
       },
     );
